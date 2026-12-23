@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Geomatics Engineering Calculations - Ege KILIÇASLAN</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+  font-family: sans-serif;
+}
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+}
+input[type="number"] {
+  width: 100px;
+}
+.footer {
+  text-align: center;
+  margin-top: 20px;
+  font-size: smaller;
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Geomatics Engineering Calculations</h1>
+
+    <p>Developed by: Ege KILIÇASLAN</p>
+
+    <h2>Matrix Multiplication</h2>
+    <p>Enter matrices A (max 5x5) and B (max 5x5):</p>
+    <textarea id="matrixA" rows="5" cols="20"></textarea>
+    <textarea id="matrixB" rows="5" cols="20"></textarea>
+    <br>
+    <button onclick="calculateMatrix()">Calculate</button>
+    <p>Result:</p>
+    <textarea id="matrixResult" rows="5" cols="20" readonly></textarea>
+
+    <h2>Coordinate Transformation</h2>
+    <p>Enter coordinates of two common points:</p>
+    <label for="x1">Point 1 X:</label>
+    <input type="number" id="x1"><br>
+    <label for="y1">Point 1 Y:</label>
+    <input type="number" id="y1"><br>
+    <label for="x2">Point 2 X:</label>
+    <input type="number" id="x2"><br>
+    <label for="y2">Point 2 Y:</label>
+    <input type="number" id="y2"><br>
+    <p>Enter coordinates of the new point in the original system:</p>
+    <label for="xNew">New Point X:</label>
+    <input type="number" id="xNew"><br>
+    <label for="yNew">New Point Y:</label>
+    <input type="number" id="yNew"><br>
+    <button onclick="transformCoordinates()">Transform</button>
+    <p>Transformed Coordinates:</p>
+    <label for="xTransformed">X:</label>
+    <input type="number" id="xTransformed" readonly><br>
+    <label for="yTransformed">Y:</label>
+    <input type="number" id="yTransformed" readonly><br>
+
+    <h2>Fundamental Calculations</h2>
+    <p>Enter coordinates of point A, distance SAB, and azimuth tAB:</p>
+    <label for="xA">Point A X:</label>
+    <input type="number" id="xA"><br>
+    <label for="yA">Point A Y:</label>
+    <input type="number" id="yA"><br>
+    <label for="distanceAB">Distance SAB:</label>
+    <input type="number" id="distanceAB"><br>
+    <label for="azimuthAB">Azimuth tAB (degrees):</label>
+    <input type="number" id="azimuthAB"><br>
+    <button onclick="calculateCoordinates()">Calculate Coordinates of B</button>
+    <p>Coordinates of point B:</p>
+    <label for="xB">X:</label>
+    <input type="number" id="xB" readonly><br>
+    <label for="yB">Y:</label>
+    <input type="number" id="yB" readonly><br>
+
+    <h2>Angle Conversions and Trigonometric Functions</h2>
+    <p>Enter four angles in degrees:</p>
+    <input type="number" id="angle1">
+    <input type="number" id="angle2">
+    <input type="number" id="angle3">
+    <input type="number" id="angle4">
+    <br>
+    <button onclick="calculateAngles()">Calculate</button>
+    <p>Results:</p>
+    <div id="angleResults"></div>
+  </div>
+
+  <div class="footer">
+    &copy; 2025 Ege KILIÇASLAN
+  </div>
+
+<script>
+function calculateMatrix() {
+  // Get matrix input from textareas
+  var matrixA = document.getElementById("matrixA").value;
+  var matrixB = document.getElementById("matrixB").value;
+
+  // Parse matrices (assuming space-separated values)
+  matrixA = parseMatrix(matrixA);
+  matrixB = parseMatrix(matrixB);
+
+  // Perform matrix multiplication
+  var result = multiplyMatrices(matrixA, matrixB);
+
+  // Display the result
+  document.getElementById("matrixResult").value = formatMatrix(result);
+}
+
+function parseMatrix(matrixStr) {
+  var rows = matrixStr.trim().split("\n");
+  var matrix = [];
+  for (var i = 0; i < rows.length; i++) {
+    matrix.push(rows[i].trim().split(" ").map(Number));
+  }
+  return matrix;
+}
+
+function multiplyMatrices(a, b) {
+  var aNumRows = a.length, aNumCols = a[0].length,
+      bNumRows = b.length, bNumCols = b[0].length,
+      m = new Array(aNumRows);  // initialize array of rows
+  for (var r = 0; r < aNumRows; ++r) {
+    m[r] = new Array(bNumCols); // initialize the current row
+    for (var c = 0; c < bNumCols; ++c) {
+      m[r][c] = 0;             // initialize the current cell
+      for (var i = 0; i < aNumCols; ++i) {
+        m[r][c] += a[r][i] * b[i][c];
+      }
+    }
+  }
+  return m;
+}
+
+function formatMatrix(matrix) {
+  var result = "";
+  for (var i = 0; i < matrix.length; i++) {
+    for (var j = 0; j < matrix[i].length; j++) {
+      result += matrix[i][j] + " ";
+    }
+    result += "\n";
+  }
+  return result;
+}
+
+function transformCoordinates() {
+  // Get input values
+  var x1 = parseFloat(document.getElementById("x1").value);
+  var y1 = parseFloat(document.getElementById("y1").value);
+  var x2 = parseFloat(document.getElementById("x2").value);
+  var y2 = parseFloat(document.getElementById("y2").value);
+  var xNew = parseFloat(document.getElementById("xNew").value);
+  var yNew = parseFloat(document.getElementById("yNew").value);
+
+  // Calculate transformation parameters (simplified example)
+  var scaleX = (x2 - x1) / (xNew - x1);
+  var scaleY = (y2 - y1) / (yNew - y1);
+  var translateX = x1 - scaleX * xNew;
+  var translateY = y1 - scaleY * yNew;
+
+  // Apply transformation
+  var xTransformed = scaleX * xNew + translateX;
+  var yTransformed = scaleY * yNew + translateY;
+
+  // Display transformed coordinates
+  document.getElementById("xTransformed").value = xTransformed;
+  document.getElementById("yTransformed").value = yTransformed;
+}
+
+function calculateCoordinates() {
+  // Get input values
+  var xA = parseFloat(document.getElementById("xA").value);
+  var yA = parseFloat(document.getElementById("yA").value);
+  var distanceAB = parseFloat(document.getElementById("distanceAB").value);
+  var azimuthAB = parseFloat(document.getElementById("azimuthAB").value);
+
+  // Convert azimuth to radians
+  var azimuthRad = azimuthAB * Math.PI / 180;
+
+  // Calculate coordinates of B
+  var xB = xA + distanceAB * Math.sin(azimuthRad);
+  var yB = yA + distanceAB * Math.cos(azimuthRad);
+
+  // Display coordinates of B
+  document.getElementById("xB").value = xB;
+  document.getElementById("yB").value = yB;
+}
+
+function calculateAngles() {
+  var angles = [
+    parseFloat(document.getElementById("angle1").value),
+    parseFloat(document.getElementById("angle2").value),
+    parseFloat(document.getElementById("angle3").value),
+    parseFloat(document.getElementById("angle4").value)
+  ];
+
+  var resultsDiv = document.getElementById("angleResults");
+  resultsDiv.innerHTML = ""; // Clear previous results
+
+  for (var i = 0; i < angles.length; i++) {
+    var angleDeg = angles[i];
+    var angleGrad = angleDeg * 200 / 180;
+
+    var result = "<b>Angle " + (i + 1) + ":</b><br>";
+    result += "Degrees: " + angleDeg + "<br>";
+    result += "Sin(deg): " + Math.sin(angleDeg * Math.PI / 180) + "<br>";
+    result += "Cos(deg): " + Math.cos(angleDeg * Math.PI / 180) + "<br>";
+    result += "Tan(deg): " + Math.tan(angleDeg * Math.PI / 180) + "<br>";
+    result += "Grads: " + angleGrad + "<br>";
+    result += "Sin(grad): " + Math.sin(angleGrad * Math.PI / 200) + "<br>";
+    result += "Cos(grad): " + Math.cos(angleGrad * Math.PI / 200) + "<br>";
+    result += "Tan(grad): " + Math.tan(angleGrad * Math.PI / 200) + "<br><br>";
+
+    resultsDiv.innerHTML += result;
+  }
+}
+</script>
+</body>
+</html>
